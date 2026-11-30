@@ -1,6 +1,6 @@
 # FileSync - Беспроводной файловый менеджер для KOReader
 
-[English](README.md) | [Español](README.es.md) | [Português](README.pt_BR.md) | [中文](README.zh_CN.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | **Русский** | [日本語](README.ja.md) | [한국어](README.ko.md)
+[English](README.md) | [Español](README.es.md) | [Português](README.pt_BR.md) | [简体中文](README.zh_CN.md) | [繁體中文](README.zh_TW.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | **Русский** | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 <p align="center">
   <a href="https://ko-fi.com/abrahamnm"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi" height="36"></a>

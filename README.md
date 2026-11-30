@@ -1,6 +1,6 @@
 # FileSync - Wireless File Manager for KOReader
 
-[English](README.md) | [Español](README.es.md) | [Português](README.pt_BR.md) | [中文](README.zh_CN.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+[English](README.md) | [Español](README.es.md) | [Português](README.pt_BR.md) | [简体中文](README.zh_CN.md) | [繁體中文](README.zh_TW.md) | [العربية](README.ar.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 <p align="center">
   <a href="https://ko-fi.com/abrahamnm"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi" height="36"></a>
@@ -32,7 +32,7 @@ Works on devices running KOReader (designed for **Kindle** and **Kobo**), includ
 - **Search & Sort** — Filter by name, sort by name/size/date/type
 - **Dark & Light Themes** — Auto-detected or toggled manually
 - **Multiple View Modes** — List, grid, and large grid views
-- **Multi-Language Support** — Available in 10 languages (English, Spanish, Portuguese, Chinese, Arabic, French, German, Russian, Japanese, Korean)
+- **Multi-Language Support** — Available in 11 locales (English, Spanish, Portuguese, Simplified Chinese, Traditional Chinese, Arabic, French, German, Russian, Japanese, Korean)
 - **RTL Layout Support** — Full right-to-left layout for Arabic
 - **Sleep Prevention** — Keeps device awake and WiFi alive while the server runs
 - **Safe Mode** — Show only books and images, hiding system files
