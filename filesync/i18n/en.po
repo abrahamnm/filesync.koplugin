@@ -428,3 +428,6 @@ msgstr ""
 
 msgid "Name under which the server is reachable on the local network (e.g. http://filesync.local). Works out of the box on macOS, iOS and Windows; Linux needs avahi; most Android browsers cannot resolve .local names, so use the IP address or QR code there."
 msgstr ""
+
+msgid "Error"
+msgstr ""
