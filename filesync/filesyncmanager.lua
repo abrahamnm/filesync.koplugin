@@ -188,6 +188,8 @@ local SETTINGS_KEYS = {
     "filesync_port",
     "filesync_safe_mode",
     "filesync_hostname",
+    "filesync_simpleui_label",
+    "filesync_simpleui_icon",
     PORT_MIGRATION_KEY,
     PORT_FALLBACK_NOTICE_KEY,
 }

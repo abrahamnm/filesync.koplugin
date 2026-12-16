@@ -426,3 +426,27 @@ msgstr "يمكن الوصول إلى الخادم أيضًا عبر http://<host
 
 msgid "Name under which the server is reachable on the local network (e.g. http://filesync.local). Works out of the box on macOS, iOS and Windows; Linux needs avahi; most Android browsers cannot resolve .local names, so use the IP address or QR code there."
 msgstr "الاسم الذي يمكن من خلاله الوصول إلى الخادم على الشبكة المحلية (مثل http://filesync.local). يعمل مباشرة على macOS وiOS وWindows؛ يحتاج Linux إلى avahi؛ معظم متصفحات Android لا تستطيع حل أسماء .local، لذا استخدم عنوان IP أو رمز QR هناك."
+
+msgid "Simple UI quick action"
+msgstr "إجراء سريع في Simple UI"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "خصّص اسم وأيقونة الإجراء السريع لـ FileSync في إضافة Simple UI. تظهر الأيقونة باهتة أثناء توقف الخادم."
+
+msgid "Label: %1"
+msgstr "التسمية: %1"
+
+msgid "Icon"
+msgstr "الأيقونة"
+
+msgid "Restore default label and icon"
+msgstr "استعادة التسمية والأيقونة الافتراضيتين"
+
+msgid "Quick action label"
+msgstr "تسمية الإجراء السريع"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "أيقونة غير مدعومة. يرجى اختيار ملف PNG أو SVG أو JPG."

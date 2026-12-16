@@ -166,7 +166,9 @@ All settings are restored to their previous values when the server is stopped. I
 
 ### Simple UI Quick Action
 
-If you also use the [Simple UI](https://github.com/doctorhetfield-cmd/simpleui.koplugin) plugin, FileSync publishes the server toggle as a quick action so it can be added to Simple UI's bottom bar or homescreen. Pick **File server** from Simple UI's quick action list — its label follows the server state (**Start file server** / **Stop file server**).
+If you also use the [Simple UI](https://github.com/doctorhetfield-cmd/simpleui.koplugin) plugin, FileSync publishes the server toggle as a quick action so it can be added to Simple UI's bottom bar or homescreen. Pick **FileSync** from Simple UI's quick action list — its icon is dimmed while the server is stopped.
+
+To change the quick action's name or icon, go to **FileSync → Simple UI quick action**. The icon can be a PNG, SVG or JPG file, or a Nerd Font symbol.
 
 The toggle is also available as a gesture action: **Settings → Taps and gestures → Gesture manager → General → Toggle FileSync server**.
 

@@ -99,6 +99,7 @@ Disable it to browse every file on the device, including hidden files and folder
                 end,
                 keep_menu_open = false,
             },
+            require("filesync/simpleui"):getMenuItem(),
             {
                 text = _("Check for updates"),
                 callback = function()

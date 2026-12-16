@@ -426,3 +426,27 @@ msgstr "Le serveur est aussi accessible à l'adresse http://<nom>.local sur les 
 
 msgid "Name under which the server is reachable on the local network (e.g. http://filesync.local). Works out of the box on macOS, iOS and Windows; Linux needs avahi; most Android browsers cannot resolve .local names, so use the IP address or QR code there."
 msgstr "Nom sous lequel le serveur est accessible sur le réseau local (ex. http://filesync.local). Fonctionne directement sur macOS, iOS et Windows ; Linux nécessite avahi ; la plupart des navigateurs Android ne résolvent pas les noms .local, utilisez-y l'adresse IP ou le code QR."
+
+msgid "Simple UI quick action"
+msgstr "Action rapide Simple UI"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "Personnalisez le nom et l'icône de l'action rapide FileSync du plugin Simple UI. Son icône est grisée tant que le serveur est arrêté."
+
+msgid "Label: %1"
+msgstr "Libellé : %1"
+
+msgid "Icon"
+msgstr "Icône"
+
+msgid "Restore default label and icon"
+msgstr "Rétablir le libellé et l'icône par défaut"
+
+msgid "Quick action label"
+msgstr "Libellé de l'action rapide"
+
+msgid "Default"
+msgstr "Par défaut"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "Icône non prise en charge. Choisissez un fichier PNG, SVG ou JPG."
