@@ -50,6 +50,10 @@ local HttpServer = {
     _running = false,
     _static_cache = {},
     _fileops = nil,
+    -- Optional function returning the /api/health `device` table (see
+    -- filesync/deviceinfo.lua). Injected by FileSyncManager so this module
+    -- doesn't need KOReader's Device and stays testable; nil omits the block.
+    device_info_provider = nil,
 }
 
 function HttpServer:new(o)
@@ -214,7 +218,8 @@ function HttpServer:_handleClient(client)
     local body = nil
     if content_length and content_length > 0 then
         if content_length > MAX_JSON_BODY_SIZE then
-            self:_sendError(client, 413, "Payload Too Large")
+            -- JSON so API clients can parse the error body.
+            self:_sendJSON(client, 413, {error = "Payload too large (limit: 1 MB)"})
             return
         end
         body = self:_readBody(client, content_length)
@@ -269,13 +274,21 @@ end
 --- Route an HTTP request to the appropriate handler.
 --- API endpoints:
 ---   GET  /api/lang       - returns {lang: string} (KOReader UI language)
----   GET  /api/health     - returns {status, root_dir, fileops_loaded}
+---   GET  /api/health     - returns {status, root_dir, fileops_loaded, device}
+---                          device (read-only, answered in every mode, may be absent):
+---                            {model, platform, screen = {width, height, dpi},
+---                             color_screen, color_enabled, koreader_version}
+---                          screen is the native panel size in portrait (width <= height);
+---                          any field KOReader can't provide is left out.
+---                          See filesync/deviceinfo.lua.
 ---   GET  /api/home       - returns {home: string|null} (KOReader home_dir, relative to root_dir)
 ---   GET  /api/files      - list directory (query: path, sort, order, filter)
 ---   GET  /api/dirinfo    - recursive file count (query: path)
 ---   GET  /api/metadata   - file metadata (query: path)
 ---   GET  /api/cover      - book cover image (query: path)
 ---   GET  /api/download   - file download (query: path, preview)
+---   GET  /api/read       - read a text file for the editor (query: path)
+---   POST /api/save       - save a text file (body: {path, content}) — disabled in safe mode
 ---   POST /api/upload     - multipart file upload (query: path)
 ---   POST /api/mkdir      - create directory (body: {path, recursive})
 ---   POST /api/rename     - rename file/dir (body: {old_path, new_path})
@@ -328,6 +341,7 @@ function HttpServer:_route(client, method, path, query, headers, body)
                 status = "ok",
                 root_dir = self.root_dir,
                 fileops_loaded = FileOps ~= nil,
+                device = self:_deviceInfo(),
             })
             return
         end
@@ -471,6 +485,49 @@ function HttpServer:_route(client, method, path, query, headers, body)
                     end
                 end
                 result.file_handle:close()
+            end
+
+        elseif method == "GET" and path == "/api/read" then
+            local file_path = query.path
+            if not file_path then
+                self:_sendJSON(client, 400, {error = "Missing path parameter"})
+                return
+            end
+            -- In safe mode only whitelisted (reader-safe) files may be viewed.
+            if safe_mode then
+                local filename = file_path:match("([^/]+)$")
+                if filename and not FileOps:isExtensionSafe(filename) then
+                    self:_sendJSON(client, 403, {error = "Access denied: file type not allowed in safe mode"})
+                    return
+                end
+            end
+            local result, err_msg = FileOps:readTextFile(file_path)
+            if result then
+                self:_sendJSON(client, 200, {
+                    name = result.name,
+                    content = result.content,
+                    editable = result.editable and not safe_mode,
+                })
+            else
+                self:_sendJSON(client, 400, {error = err_msg or "Cannot read file"})
+            end
+
+        elseif method == "POST" and path == "/api/save" then
+            -- Safe mode is strictly read-only: no writes at all.
+            if safe_mode then
+                self:_sendJSON(client, 403, {error = "Saving is disabled in safe mode"})
+                return
+            end
+            local data = JSON.decode(body)
+            if data and data.path then
+                local ok, err_msg = FileOps:writeTextFile(data.path, data.content)
+                if ok then
+                    self:_sendJSON(client, 200, {success = true})
+                else
+                    self:_sendJSON(client, 400, {error = err_msg or "Cannot save file"})
+                end
+            else
+                self:_sendJSON(client, 400, {error = "Missing path"})
             end
 
         elseif method == "POST" and path == "/api/mkdir" then
@@ -984,6 +1041,21 @@ function HttpServer:_sendAll(client, data)
         end
     end
     return sent
+end
+
+--- The `device` block for /api/health, or nil. Never raises: a failing or
+--- missing provider, or anything that isn't a non-empty table, just leaves
+--- the block out so the health response itself always goes through.
+function HttpServer:_deviceInfo()
+    local provider = self.device_info_provider
+    if type(provider) ~= "function" then return nil end
+    local ok, info = pcall(provider)
+    if not ok then
+        logger.warn("FileSync HTTP: device info unavailable:", info)
+        return nil
+    end
+    if type(info) ~= "table" or next(info) == nil then return nil end
+    return info
 end
 
 function HttpServer:_sendJSON(client, status, data)
