@@ -426,3 +426,27 @@ msgstr "Сервер также доступен по адресу http://<им�
 
 msgid "Name under which the server is reachable on the local network (e.g. http://filesync.local). Works out of the box on macOS, iOS and Windows; Linux needs avahi; most Android browsers cannot resolve .local names, so use the IP address or QR code there."
 msgstr "Имя, по которому сервер доступен в локальной сети (например, http://filesync.local). Работает сразу на macOS, iOS и Windows; в Linux нужен avahi; большинство браузеров Android не разрешают имена .local — используйте там IP-адрес или QR-код."
+
+msgid "Simple UI quick action"
+msgstr "Быстрое действие Simple UI"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "Настройка названия и значка быстрого действия FileSync в плагине Simple UI. Пока сервер остановлен, значок затемнён."
+
+msgid "Label: %1"
+msgstr "Название: %1"
+
+msgid "Icon"
+msgstr "Значок"
+
+msgid "Restore default label and icon"
+msgstr "Восстановить название и значок по умолчанию"
+
+msgid "Quick action label"
+msgstr "Название быстрого действия"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "Неподдерживаемый значок. Выберите файл PNG, SVG или JPG."

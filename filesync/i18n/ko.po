@@ -426,3 +426,27 @@ msgstr "mDNS를 지원하는 네트워크와 기기에서는 서버에 http://<�
 
 msgid "Name under which the server is reachable on the local network (e.g. http://filesync.local). Works out of the box on macOS, iOS and Windows; Linux needs avahi; most Android browsers cannot resolve .local names, so use the IP address or QR code there."
 msgstr "로컬 네트워크에서 서버에 접속할 때 사용하는 이름입니다(예: http://filesync.local). macOS, iOS, Windows에서는 바로 작동합니다. Linux는 avahi가 필요합니다. 대부분의 Android 브라우저는 .local 이름을 해석하지 못하므로 IP 주소나 QR 코드를 사용하세요."
+
+msgid "Simple UI quick action"
+msgstr "Simple UI 빠른 실행"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "Simple UI 플러그인에서 FileSync 빠른 실행의 이름과 아이콘을 사용자 지정합니다. 서버가 중지된 동안에는 아이콘이 흐리게 표시됩니다."
+
+msgid "Label: %1"
+msgstr "레이블: %1"
+
+msgid "Icon"
+msgstr "아이콘"
+
+msgid "Restore default label and icon"
+msgstr "기본 레이블 및 아이콘 복원"
+
+msgid "Quick action label"
+msgstr "빠른 실행 레이블"
+
+msgid "Default"
+msgstr "기본값"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "지원되지 않는 아이콘입니다. PNG, SVG 또는 JPG 파일을 선택하세요."
