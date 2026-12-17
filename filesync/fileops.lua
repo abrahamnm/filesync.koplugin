@@ -57,9 +57,19 @@ function FileOps:_resolvePath(rel_path)
     -- folder that appears in a listing impossible to open (#46).
     rel_path = rel_path:gsub("//+", "/")
 
-    -- Block path traversal
-    if rel_path:match("%.%.") then
-        return nil, "Path traversal not allowed"
+    -- C file APIs stop at a NUL byte, so "/..%00" would reach the parent of
+    -- root_dir despite the segment check below.
+    if rel_path:find("\0", 1, true) then
+        return nil, "Invalid characters in path"
+    end
+
+    -- Block path traversal: refuse ".." as a path segment. Names that only
+    -- contain two dots in a row ("Wait... What.epub", "Vol. 1...") are
+    -- ordinary files and must stay reachable.
+    for segment in rel_path:gmatch("[^/]+") do
+        if segment == ".." then
+            return nil, "Path traversal not allowed"
+        end
     end
 
     -- Ensure it starts with /
