@@ -352,6 +352,42 @@ function FileOps:writeTextFile(rel_path, content)
     return true
 end
 
+--- Sort listing entries in place (directories first, then by the given field).
+--- @param sort_by string: "name", "size", "date" or "type" (anything else sorts by name)
+--- @param sort_order string: "asc" or "desc"
+local function sortEntries(entries, sort_by, sort_order)
+    sort_by = sort_by or "name"
+    sort_order = sort_order or "asc"
+
+    table.sort(entries, function(a, b)
+        -- Directories always come first
+        if a.is_dir and not b.is_dir then return true end
+        if not a.is_dir and b.is_dir then return false end
+
+        -- For descending, swap a and b so the same < operator works correctly
+        -- (using "not result" breaks strict weak ordering for equal values)
+        if sort_order == "desc" then
+            a, b = b, a
+        end
+
+        if sort_by == "name" then
+            return a.name:lower() < b.name:lower()
+        elseif sort_by == "size" then
+            return a.size < b.size
+        elseif sort_by == "date" then
+            return a.modified < b.modified
+        elseif sort_by == "type" then
+            if a.type == b.type then
+                return a.name:lower() < b.name:lower()
+            else
+                return a.type < b.type
+            end
+        else
+            return a.name:lower() < b.name:lower()
+        end
+    end)
+end
+
 --- List directory contents with sorting, filtering, and safe mode enforcement.
 --- @param rel_path string: relative path from root_dir
 --- @param sort_by string: sort field ("name", "size", "date", "type")
@@ -407,12 +443,17 @@ function FileOps:listDirectory(rel_path, sort_by, sort_order, filter, safe_mode)
                                 -- For directories, check if they are empty
                                 if is_dir then
                                     local child_count = 0
-                                    for child_name in lfs.dir(entry_path) do
+                                    local child_iter, child_dir = lfs.dir(entry_path)
+                                    for child_name in child_iter, child_dir do
                                         if child_name ~= "." and child_name ~= ".." then
                                             child_count = child_count + 1
                                             break -- only need to know if > 0
                                         end
                                     end
+                                    -- Leaving the loop early does not close the
+                                    -- handle: one descriptor leaked per folder
+                                    -- until the garbage collector ran.
+                                    child_dir:close()
                                     entry.is_empty = (child_count == 0)
                                 end
                                 -- For non-directory files, check if a corresponding .sdr directory exists
@@ -435,37 +476,7 @@ function FileOps:listDirectory(rel_path, sort_by, sort_order, filter, safe_mode)
         return nil, "Cannot read directory: " .. tostring(iter_err)
     end
 
-    -- Sort entries (directories first, then by specified criteria)
-    sort_by = sort_by or "name"
-    sort_order = sort_order or "asc"
-
-    table.sort(entries, function(a, b)
-        -- Directories always come first
-        if a.is_dir and not b.is_dir then return true end
-        if not a.is_dir and b.is_dir then return false end
-
-        -- For descending, swap a and b so the same < operator works correctly
-        -- (using "not result" breaks strict weak ordering for equal values)
-        if sort_order == "desc" then
-            a, b = b, a
-        end
-
-        if sort_by == "name" then
-            return a.name:lower() < b.name:lower()
-        elseif sort_by == "size" then
-            return a.size < b.size
-        elseif sort_by == "date" then
-            return a.modified < b.modified
-        elseif sort_by == "type" then
-            if a.type == b.type then
-                return a.name:lower() < b.name:lower()
-            else
-                return a.type < b.type
-            end
-        else
-            return a.name:lower() < b.name:lower()
-        end
-    end)
+    sortEntries(entries, sort_by, sort_order)
 
     -- Build breadcrumbs
     local breadcrumbs = {{name = "Home", path = "/"}}
