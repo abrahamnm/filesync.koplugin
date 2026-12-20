@@ -480,3 +480,27 @@ msgstr "文件过多：列表不完整。"
 
 msgid "The e-ink page for e-reader browsers lists the books in KOReader's home folder and its subfolders. Add more folders here; each must be inside the device's main storage."
 msgstr "面向电子阅读器浏览器的页面会列出 KOReader 主文件夹及其子文件夹中的图书。可在此添加更多文件夹；每个文件夹都必须位于设备的主存储内。"
+
+msgid "Simple UI quick action"
+msgstr "Simple UI 快捷操作"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "自定义 Simple UI 插件中 FileSync 快捷操作的名称和图标。服务器停止时图标会变暗。"
+
+msgid "Label: %1"
+msgstr "标签：%1"
+
+msgid "Icon"
+msgstr "图标"
+
+msgid "Restore default label and icon"
+msgstr "恢复默认标签和图标"
+
+msgid "Quick action label"
+msgstr "快捷操作标签"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "不支持的图标。请选择 PNG、SVG 或 JPG 文件。"

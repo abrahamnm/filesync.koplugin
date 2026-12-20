@@ -480,3 +480,27 @@ msgstr "ファイルが多すぎます。一覧は完全ではありません。
 
 msgid "The e-ink page for e-reader browsers lists the books in KOReader's home folder and its subfolders. Add more folders here; each must be inside the device's main storage."
 msgstr "電子書籍リーダーのブラウザ向けページには、KOReaderのホームフォルダとそのサブフォルダにある書籍が一覧表示されます。ここでフォルダを追加できます。各フォルダはデバイスのメインストレージ内にある必要があります。"
+
+msgid "Simple UI quick action"
+msgstr "Simple UI クイックアクション"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "Simple UI プラグインの FileSync クイックアクションの名前とアイコンをカスタマイズします。サーバー停止中はアイコンが淡色表示になります。"
+
+msgid "Label: %1"
+msgstr "ラベル: %1"
+
+msgid "Icon"
+msgstr "アイコン"
+
+msgid "Restore default label and icon"
+msgstr "ラベルとアイコンを既定に戻す"
+
+msgid "Quick action label"
+msgstr "クイックアクションのラベル"
+
+msgid "Default"
+msgstr "既定"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "サポートされていないアイコンです。PNG、SVG、JPG ファイルを選択してください。"

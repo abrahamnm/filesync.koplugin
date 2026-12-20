@@ -482,3 +482,27 @@ msgstr ""
 
 msgid "The e-ink page for e-reader browsers lists the books in KOReader's home folder and its subfolders. Add more folders here; each must be inside the device's main storage."
 msgstr ""
+
+msgid "Simple UI quick action"
+msgstr ""
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr ""
+
+msgid "Label: %1"
+msgstr ""
+
+msgid "Icon"
+msgstr ""
+
+msgid "Restore default label and icon"
+msgstr ""
+
+msgid "Quick action label"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr ""

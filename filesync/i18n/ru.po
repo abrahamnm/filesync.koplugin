@@ -480,3 +480,27 @@ msgstr "Слишком много файлов: список неполный."
 
 msgid "The e-ink page for e-reader browsers lists the books in KOReader's home folder and its subfolders. Add more folders here; each must be inside the device's main storage."
 msgstr "Страница для браузеров электронных книг показывает книги из домашней папки KOReader и её подпапок. Добавьте здесь другие папки; каждая должна находиться во внутренней памяти устройства."
+
+msgid "Simple UI quick action"
+msgstr "Быстрое действие Simple UI"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "Настройка названия и значка быстрого действия FileSync в плагине Simple UI. Пока сервер остановлен, значок затемнён."
+
+msgid "Label: %1"
+msgstr "Название: %1"
+
+msgid "Icon"
+msgstr "Значок"
+
+msgid "Restore default label and icon"
+msgstr "Восстановить название и значок по умолчанию"
+
+msgid "Quick action label"
+msgstr "Название быстрого действия"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "Неподдерживаемый значок. Выберите файл PNG, SVG или JPG."

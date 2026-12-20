@@ -480,3 +480,27 @@ msgstr "ملفات كثيرة جدًا: القائمة غير مكتملة."
 
 msgid "The e-ink page for e-reader browsers lists the books in KOReader's home folder and its subfolders. Add more folders here; each must be inside the device's main storage."
 msgstr "تعرض صفحة متصفحات القارئات الإلكترونية الكتب الموجودة في مجلد KOReader الرئيسي ومجلداته الفرعية. أضف هنا مجلدات أخرى؛ ويجب أن يكون كل مجلد داخل وحدة التخزين الرئيسية للجهاز."
+
+msgid "Simple UI quick action"
+msgstr "إجراء سريع في Simple UI"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "خصّص اسم وأيقونة الإجراء السريع لـ FileSync في إضافة Simple UI. تظهر الأيقونة باهتة أثناء توقف الخادم."
+
+msgid "Label: %1"
+msgstr "التسمية: %1"
+
+msgid "Icon"
+msgstr "الأيقونة"
+
+msgid "Restore default label and icon"
+msgstr "استعادة التسمية والأيقونة الافتراضيتين"
+
+msgid "Quick action label"
+msgstr "تسمية الإجراء السريع"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "أيقونة غير مدعومة. يرجى اختيار ملف PNG أو SVG أو JPG."

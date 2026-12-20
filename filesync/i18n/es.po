@@ -480,3 +480,27 @@ msgstr "Demasiados archivos: la lista está incompleta."
 
 msgid "The e-ink page for e-reader browsers lists the books in KOReader's home folder and its subfolders. Add more folders here; each must be inside the device's main storage."
 msgstr "La página para navegadores de lectores electrónicos lista los libros de la carpeta de inicio de KOReader y de sus subcarpetas. Añade aquí más carpetas; cada una debe estar dentro del almacenamiento principal del dispositivo."
+
+msgid "Simple UI quick action"
+msgstr "Acción rápida de Simple UI"
+
+msgid "Customize the name and icon of the FileSync quick action of the Simple UI plugin. Its icon is dimmed while the server is stopped."
+msgstr "Personaliza el nombre y el icono de la acción rápida de FileSync en el plugin Simple UI. Su icono se atenúa mientras el servidor está detenido."
+
+msgid "Label: %1"
+msgstr "Etiqueta: %1"
+
+msgid "Icon"
+msgstr "Icono"
+
+msgid "Restore default label and icon"
+msgstr "Restaurar etiqueta e icono predeterminados"
+
+msgid "Quick action label"
+msgstr "Etiqueta de la acción rápida"
+
+msgid "Default"
+msgstr "Predeterminado"
+
+msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
+msgstr "Icono no compatible. Elige un archivo PNG, SVG o JPG."

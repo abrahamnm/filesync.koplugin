@@ -17,6 +17,21 @@ package.loaded["gettext"] = function(s) return s end
 package.loaded["filesync/utils"] = {
     getPluginDir = function() return "/tmp/fake_plugin" end,
 }
+-- No lfs outside KOReader: every image path counts as an existing file.
+package.loaded["libs/libkoreader-lfs"] = {
+    attributes = function(path)
+        if path:match("missing") then return nil end
+        return "file"
+    end,
+}
+
+-- In-memory G_reader_settings.
+local settings = {}
+_G.G_reader_settings = {
+    readSetting = function(_, key) return settings[key] end,
+    saveSetting = function(_, key, value) settings[key] = value end,
+    delSetting = function(_, key) settings[key] = nil end,
+}
 
 local SimpleUI = require("filesync/simpleui")
 
@@ -26,6 +41,7 @@ local function reset()
     SimpleUI._attempts = 0
     SimpleUI._retry_scheduled = false
     scheduled = {}
+    settings = {}
     package.loaded["features/sui_quickactions"] = nil
     package.loaded["infra/sui_config"] = nil
 end
@@ -47,10 +63,13 @@ describe("filesync.simpleui", function()
 
     describe("getDescriptor", function()
 
-        it("uses a stable id and the plugin icon", function()
+        it("uses a stable id, a short label and the plugin icon", function()
             local d = SimpleUI:getDescriptor()
             assert.are.equal("filesync_toggle_server", d.id)
-            assert.are.equal("/tmp/fake_plugin/filesync/icon.png", d.icon)
+            assert.are.equal("FileSync", d.label)
+            assert.are.equal("/tmp/fake_plugin/filesync/qa_icon.svg", d.icon)
+            assert.are.equal("FileSync", d.get_label())
+            assert.are.equal("/tmp/fake_plugin/filesync/qa_icon.svg", d.get_icon())
         end)
 
         it("runs in place asynchronously", function()
@@ -59,22 +78,54 @@ describe("filesync.simpleui", function()
             assert.is_true(d.is_async_in_place)
         end)
 
-        it("labels the action by the server state", function()
+        it("reports the server state through is_active", function()
             local running = false
             package.loaded["filesync/filesyncmanager"] = {
                 isRunning = function() return running end,
             }
             local d = SimpleUI:getDescriptor()
-            assert.are.equal("Start file server", d.get_label())
+            assert.is_false(d.is_active())
             running = true
-            assert.are.equal("Stop file server", d.get_label())
+            assert.is_true(d.is_active())
             package.loaded["filesync/filesyncmanager"] = nil
         end)
 
-        it("falls back to the start label when the manager cannot be loaded", function()
+        it("reports inactive when the manager cannot be loaded", function()
             package.loaded["filesync/filesyncmanager"] = nil
+            assert.is_false(SimpleUI:getDescriptor().is_active())
+        end)
+
+        it("uses the custom label and icon", function()
             local d = SimpleUI:getDescriptor()
-            assert.are.equal("Start file server", d.get_label())
+            SimpleUI:setLabel("  Sync  ")
+            SimpleUI:setIcon("/icons/sync.png")
+            assert.are.equal("Sync", d.get_label())
+            assert.are.equal("/icons/sync.png", d.get_icon())
+        end)
+
+        it("accepts Nerd Font icons", function()
+            assert.is_true(SimpleUI:setIcon("nerd:ECA8"))
+            assert.are.equal("nerd:ECA8", SimpleUI:getDescriptor().get_icon())
+        end)
+
+        it("restores the defaults on blank or nil values", function()
+            SimpleUI:setLabel("Sync")
+            SimpleUI:setIcon("/icons/sync.png")
+            SimpleUI:setLabel("   ")
+            SimpleUI:setIcon(nil)
+            assert.is_nil(SimpleUI:getCustomLabel())
+            assert.is_nil(SimpleUI:getCustomIcon())
+            assert.are.equal("FileSync", SimpleUI:getLabel())
+        end)
+
+        it("rejects icons Simple UI cannot draw", function()
+            assert.is_false(SimpleUI:setIcon("/icons/sync.gif"))
+            assert.is_nil(SimpleUI:getCustomIcon())
+        end)
+
+        it("falls back to the default icon when the custom file is gone", function()
+            settings[SimpleUI.ICON_KEY] = "/icons/missing.png"
+            assert.are.equal("/tmp/fake_plugin/filesync/qa_icon.svg", SimpleUI:getIcon())
         end)
 
         it("broadcasts the toggle event on execute", function()
