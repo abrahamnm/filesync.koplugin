@@ -193,7 +193,7 @@ Der sichere Modus ist **standardmäßig aktiviert** und beschränkt die Weboberf
 - Es werden nur **E-Books** (EPUB, PDF, MOBI, AZW3, FB2, DJVU, CBZ usw.), **Dokumente** (TXT, DOC, RTF, HTML usw.) und **Bilder** (JPG, PNG, GIF, WebP) angezeigt
 - Systemdateien, Konfigurationsdateien und andere nicht buchbezogene Dateien werden ausgeblendet
 - KOReader-Metadatenverzeichnisse (`.sdr`-Ordner) werden ausgeblendet und beim Löschen eines Buches automatisch bereinigt
-- Hochgeladene Ordner werden vollständig gespeichert, aber darin enthaltene Dateien, die keine Bücher, Dokumente oder Bilder sind (z. B. die `.lua`-Dateien eines Plugins), bleiben ausgeblendet, bis Sie den sicheren Modus deaktivieren
+- Nur diese Dateitypen lassen sich hochladen, und eine Datei kann nicht in einen anderen Typ umbenannt werden. Wenn Sie einen Ordner hochladen, werden darin enthaltene Dateien, die keine Bücher, Dokumente oder Bilder sind (z. B. die `.lua`-Dateien eines Plugins), abgelehnt; deaktivieren Sie den sicheren Modus, um sie hochzuladen
 
 Um den sicheren Modus umzuschalten, öffnen Sie das Plugin-Menü und tippen Sie auf **Safe mode**. Durch Deaktivierung werden alle Dateien auf dem Gerät angezeigt.
 

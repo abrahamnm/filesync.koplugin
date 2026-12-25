@@ -114,6 +114,12 @@ describe("filesync.fileops", function()
             assert.is_truthy(err:find("traversal"))
         end)
 
+        it("rejects a NUL byte, which would hide the real extension", function()
+            local path, err = FileOps:_resolvePath("/koreader/main.lua\0.epub")
+            assert.is_nil(path)
+            assert.are.equal("Invalid characters in path", err)
+        end)
+
         it("normalizes double slashes", function()
             local path, err = FileOps:_resolvePath("//books///test//")
             assert.is_nil(err)
@@ -589,6 +595,57 @@ describe("filesync.fileops", function()
                 assert.are.equal("book", result.title)
             end)
         end
+    end)
+
+    describe("rename in safe mode", function()
+        local real_rename, renamed
+
+        before_each(function()
+            FileOps:setRootDir("/mnt/us")
+            renamed = {}
+            real_rename = os.rename
+            os.rename = function(from, to)
+                table.insert(renamed, from .. " -> " .. to)
+                return true
+            end
+            mountTree({
+                ["/mnt/us"]           = {mode = "directory"},
+                ["/mnt/us/a.txt"]     = {mode = "file", size = 1, modification = 1},
+                ["/mnt/us/main.lua"]  = {mode = "file", size = 1, modification = 1},
+                ["/mnt/us/Books"]     = {mode = "directory"},
+            })
+        end)
+
+        after_each(function()
+            os.rename = real_rename
+            unmountTree()
+        end)
+
+        it("refuses to turn a document into another file type", function()
+            for _, target in ipairs({"/a.lua", "/a.LUA", "/a.txt.lua", "/a.lua.", "/a.sh", "/a", "/KoboRoot.tgz"}) do
+                local ok, err = FileOps:rename("/a.txt", target, {safe_mode = true})
+                assert.is_false(ok, target)
+                assert.are.equal("File type not allowed in safe mode", err)
+            end
+            assert.are.same({}, renamed)
+        end)
+
+        it("refuses to touch a file whose type is not listed", function()
+            assert.is_false((FileOps:rename("/main.lua", "/main.txt", {safe_mode = true})))
+            assert.are.same({}, renamed)
+        end)
+
+        it("still renames books and folders", function()
+            assert.is_true((FileOps:rename("/a.txt", "/b.txt", {safe_mode = true})))
+            assert.is_true((FileOps:rename("/Books", "/Shelf", {safe_mode = true})))
+            assert.are.equal(2, #renamed)
+        end)
+
+        it("does not restrict renames when safe mode is off", function()
+            assert.is_true((FileOps:rename("/a.txt", "/a.lua", {safe_mode = false})))
+            assert.is_true((FileOps:rename("/a.txt", "/c.lua")))
+            assert.are.equal(2, #renamed)
+        end)
     end)
 
     describe("_looksLikeText", function()

@@ -193,7 +193,7 @@ Le mode sécurisé est **activé par défaut** et limite l'interface web à l'af
 - Seuls les **livres numériques** (EPUB, PDF, MOBI, AZW3, FB2, DJVU, CBZ, etc.), les **documents** (TXT, DOC, RTF, HTML, etc.) et les **images** (JPG, PNG, GIF, WebP) sont affichés
 - Les fichiers système, les fichiers de configuration et les autres fichiers non liés aux livres sont masqués
 - Les répertoires de métadonnées KOReader (dossiers `.sdr`) sont masqués et automatiquement nettoyés lors de la suppression d'un livre
-- Les dossiers que vous téléversez sont enregistrés intégralement, mais les fichiers qu'ils contiennent et qui ne sont ni des livres, ni des documents, ni des images (les fichiers `.lua` d'un plugin, par exemple) restent masqués tant que le mode sécurisé n'est pas désactivé
+- Seuls ces mêmes types de fichiers peuvent être téléversés, et un fichier ne peut pas être renommé vers un autre type. Si vous téléversez un dossier, les fichiers qu'il contient et qui ne sont ni des livres, ni des documents, ni des images (les fichiers `.lua` d'un plugin, par exemple) sont refusés ; désactivez le mode sécurisé pour les téléverser
 
 Pour activer ou désactiver le mode sécurisé, ouvrez le menu du plugin et appuyez sur **Safe mode**. Le désactiver affichera tous les fichiers présents sur l'appareil.
 

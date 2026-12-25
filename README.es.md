@@ -193,7 +193,7 @@ El modo seguro está **activado por defecto** y limita la interfaz web para most
 - Solo se muestran **libros electrónicos** (EPUB, PDF, MOBI, AZW3, FB2, DJVU, CBZ, etc.), **documentos** (TXT, DOC, RTF, HTML, etc.) e **imágenes** (JPG, PNG, GIF, WebP)
 - Los archivos del sistema, archivos de configuración y otros archivos no relacionados con libros se ocultan
 - Los directorios de metadatos de KOReader (carpetas `.sdr`) se ocultan y se limpian automáticamente al eliminar un libro
-- Las carpetas que subas se guardan completas, pero los archivos que contienen y que no son libros, documentos ni imágenes (por ejemplo, los archivos `.lua` de un plugin) permanecen ocultos hasta que desactives el modo seguro
+- Solo se pueden subir esos mismos tipos de archivo, y un archivo no se puede renombrar a ningún otro tipo. Si subes una carpeta, los archivos que contiene y que no son libros, documentos ni imágenes (por ejemplo, los archivos `.lua` de un plugin) se rechazan; desactiva el modo seguro para subirlos
 
 Para alternar el modo seguro, abre el menú del plugin y toca **Modo seguro**. Desactivarlo mostrará todos los archivos del dispositivo.
 

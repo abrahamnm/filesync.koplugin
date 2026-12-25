@@ -289,9 +289,11 @@ end
 ---   GET  /api/download   - file download (query: path, preview)
 ---   GET  /api/read       - read a text file for the editor (query: path)
 ---   POST /api/save       - save a text file (body: {path, content}) — disabled in safe mode
----   POST /api/upload     - multipart file upload (query: path)
+---   POST /api/upload     - multipart file upload (query: path); safe mode only accepts
+---                          whitelisted file types
 ---   POST /api/mkdir      - create directory (body: {path, recursive})
----   POST /api/rename     - rename file/dir (body: {old_path, new_path})
+---   POST /api/rename     - rename file/dir (body: {old_path, new_path}); in safe mode files
+---                          must keep a whitelisted type
 ---   POST /api/delete     - delete file/dir (body: {path, delete_sdr})
 function HttpServer:_route(client, method, path, query, headers, body)
     -- Handle CORS preflight
@@ -550,7 +552,7 @@ function HttpServer:_route(client, method, path, query, headers, body)
         elseif method == "POST" and path == "/api/rename" then
             local data = JSON.decode(body)
             if data and data.old_path and data.new_path then
-                local ok, err_msg = FileOps:rename(data.old_path, data.new_path)
+                local ok, err_msg = FileOps:rename(data.old_path, data.new_path, {safe_mode = safe_mode})
                 if ok then
                     self:_sendJSON(client, 200, {success = true})
                 else
@@ -647,6 +649,8 @@ function HttpServer:_handleStreamingUpload(client, content_length, content_type,
         return
     end
 
+    local safe_mode = require("filesync/filesyncmanager"):getSafeMode()
+
     -- Resolve and validate the upload directory
     local dir_path, dir_err = FileOps:_resolvePath(rel_dir)
     if not dir_path then
@@ -681,6 +685,7 @@ function HttpServer:_handleStreamingUpload(client, content_length, content_type,
     local current_path = nil    -- full path to the file being written
     local uploaded_files = {}
     local errors = {}
+    local blocked = false       -- a file was refused by safe mode
 
     --- Clean up the current file on error: close and remove partial file.
     local function cleanup_current_file()
@@ -780,6 +785,14 @@ function HttpServer:_handleStreamingUpload(client, content_length, content_type,
                 buffer = buffer:sub(header_end + 4)
 
                 local filename, fn_err = extract_filename(headers_str)
+                -- Safe mode only accepts the file types it lists. Anything
+                -- else (.lua above all) could be code KOReader runs later.
+                if filename and safe_mode and not FileOps:isExtensionSafe(filename) then
+                    blocked = true
+                    fn_err = "file type not allowed in safe mode"
+                    logger.warn("FileSync HTTP: upload refused in safe mode:", filename)
+                    filename = nil
+                end
                 if filename then
                     local file_path = dir_path .. "/" .. filename
                     local f, open_err = io.open(file_path, "wb")
@@ -969,6 +982,8 @@ function HttpServer:_handleStreamingUpload(client, content_length, content_type,
         self:_sendJSON(client, 400, {error = parse_error})
     elseif #errors > 0 then
         self:_sendJSON(client, 400, {error = errors[1]})
+    elseif blocked then
+        self:_sendJSON(client, 403, {error = "File type not allowed in safe mode"})
     else
         self:_sendJSON(client, 400, {error = "No files were uploaded"})
     end

@@ -193,7 +193,7 @@ O modo seguro está **ativado por padrão** e limita a interface web para exibir
 - Apenas **e-books** (EPUB, PDF, MOBI, AZW3, FB2, DJVU, CBZ, etc.), **documentos** (TXT, DOC, RTF, HTML, etc.) e **imagens** (JPG, PNG, GIF, WebP) são exibidos
 - Arquivos do sistema, arquivos de configuração e outros arquivos não relacionados a livros ficam ocultos
 - Diretórios de metadados do KOReader (pastas `.sdr`) ficam ocultos e são limpos automaticamente ao excluir um livro
-- As pastas que você envia são salvas por completo, mas os arquivos dentro delas que não são livros, documentos nem imagens (os arquivos `.lua` de um plugin, por exemplo) permanecem ocultos até você desativar o modo seguro
+- Só é possível enviar esses mesmos tipos de arquivo, e um arquivo não pode ser renomeado para outro tipo. Se você enviar uma pasta, os arquivos dentro dela que não são livros, documentos nem imagens (os arquivos `.lua` de um plugin, por exemplo) são recusados; desative o modo seguro para enviá-los
 
 Para alternar o modo seguro, abra o menu do plugin e toque em **Modo seguro**. Desativá-lo mostrará todos os arquivos do dispositivo.
 

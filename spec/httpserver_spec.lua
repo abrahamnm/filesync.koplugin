@@ -416,6 +416,83 @@ describe("filesync.httpserver", function()
         end)
     end)
 
+    --- Safe mode must refuse to store anything KOReader could run (its own
+    --- plugins, patches and settings are all .lua files under root_dir).
+    describe("POST /api/upload file types", function()
+        local previous_manager, previous_lfs, real_open, safe_mode, opened
+
+        before_each(function()
+            safe_mode = true
+            opened = {}
+            previous_manager = package.loaded["filesync/filesyncmanager"]
+            package.loaded["filesync/filesyncmanager"] = {
+                getSafeMode = function() return safe_mode end,
+            }
+            previous_lfs = package.loaded["lfs"]
+            package.loaded["lfs"] = {attributes = function() return {mode = "directory"} end}
+            package.loaded["filesync/fileops"] = nil
+            real_open = io.open
+            io.open = function(path)
+                table.insert(opened, path)
+                return {write = function() return true end, close = function() end}
+            end
+        end)
+
+        after_each(function()
+            io.open = real_open
+            package.loaded["lfs"] = previous_lfs
+            package.loaded["filesync/fileops"] = nil
+            package.loaded["filesync/filesyncmanager"] = previous_manager
+        end)
+
+        -- Push one multipart body through the real streaming parser and
+        -- return the HTTP status it answers with.
+        local function upload(...)
+            local parts = {}
+            for _, name in ipairs({...}) do
+                table.insert(parts, '--XX\r\nContent-Disposition: form-data; name="file"; filename="'
+                    .. name .. '"\r\n\r\ndata\r\n')
+            end
+            local body = table.concat(parts) .. "--XX--\r\n"
+            local client, pos = {settimeout = function() end}, 1
+            function client:receive(n)
+                local data = body:sub(pos, pos + n - 1)
+                pos = pos + #data
+                return data
+            end
+            local server, status = new_server(), nil
+            server._fileops = require("filesync/fileops")
+            server._fileops:setRootDir("/mnt/us")
+            server._sendJSON = function(_self, _client, code) status = code end
+            server:_handleStreamingUpload(client, #body, "multipart/form-data; boundary=XX", "/koreader")
+            return status
+        end
+
+        it("refuses unlisted types in safe mode without opening a file", function()
+            for _, name in ipairs({"main.lua", "MAIN.LUA", "a.epub.lua", "main.lua.", "KoboRoot.tgz", "run.sh", "config"}) do
+                assert.are.equal(403, upload(name), name)
+            end
+            assert.are.same({}, opened)
+        end)
+
+        it("still stores books in safe mode", function()
+            assert.are.equal(200, upload("book.epub"))
+            assert.are.equal(200, upload("novel.epub.zip")) -- iOS Safari suffix
+            assert.are.same({"/mnt/us/koreader/book.epub", "/mnt/us/koreader/novel.epub"}, opened)
+        end)
+
+        it("skips only the refused part of a mixed upload", function()
+            assert.are.equal(200, upload("main.lua", "book.epub"))
+            assert.are.same({"/mnt/us/koreader/book.epub"}, opened)
+        end)
+
+        it("stores any type when safe mode is off", function()
+            safe_mode = false
+            assert.are.equal(200, upload("main.lua"))
+            assert.are.same({"/mnt/us/koreader/main.lua"}, opened)
+        end)
+    end)
+
     describe("GET /api/health", function()
         local JSON = require("filesync/json")
         local DeviceInfo = require("filesync/deviceinfo")

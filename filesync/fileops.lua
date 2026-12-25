@@ -57,6 +57,12 @@ function FileOps:_resolvePath(rel_path)
     -- folder that appears in a listing impossible to open (#46).
     rel_path = rel_path:gsub("//+", "/")
 
+    -- C file APIs stop at a NUL byte, so "/main.lua%00.epub" would pass the
+    -- safe-mode extension check and then open "/main.lua".
+    if rel_path:find("\0", 1, true) then
+        return nil, "Invalid characters in path"
+    end
+
     -- Block path traversal
     if rel_path:match("%.%.") then
         return nil, "Path traversal not allowed"
@@ -724,7 +730,11 @@ function FileOps:_createDirectoryRecursive(full_path)
 end
 
 --- Rename a file or directory
-function FileOps:rename(old_rel_path, new_rel_path)
+--- @param options table|nil: {safe_mode = boolean} — in safe mode a file can
+---   only be renamed from and to a whitelisted extension, so an uploaded .txt
+---   cannot be turned into a .lua that KOReader would run. Directories are
+---   not restricted.
+function FileOps:rename(old_rel_path, new_rel_path, options)
     local old_path, err1 = self:_resolvePath(old_rel_path)
     if not old_path then
         return false, err1
@@ -752,6 +762,13 @@ function FileOps:rename(old_rel_path, new_rel_path)
     local valid, valid_err = self:_validateFilename(new_name)
     if not valid then
         return false, valid_err
+    end
+
+    if options and options.safe_mode and attr.mode ~= "directory" then
+        local old_name = old_path:match("([^/]+)$")
+        if not self:isExtensionSafe(old_name) or not self:isExtensionSafe(new_name) then
+            return false, "File type not allowed in safe mode"
+        end
     end
 
     local ok, rename_err = os.rename(old_path, new_path)
