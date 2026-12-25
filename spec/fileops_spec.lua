@@ -551,6 +551,46 @@ describe("filesync.fileops", function()
         end)
     end)
 
+    --- Sidecars are Lua source: getMetadata() must not run anything it finds
+    --- on disk next to a book.
+    describe("getMetadata never executes files", function()
+        local real_dofile, real_loadfile, executed
+
+        before_each(function()
+            FileOps:setRootDir("/mnt/us")
+            executed = {}
+            real_dofile, real_loadfile = dofile, loadfile
+            _G.dofile = function(path)
+                table.insert(executed, path)
+                return {doc_props = {title = "from sidecar"}}
+            end
+            _G.loadfile = function(path)
+                table.insert(executed, path)
+                return function() return {doc_props = {title = "from sidecar"}} end
+            end
+        end)
+
+        after_each(function()
+            _G.dofile, _G.loadfile = real_dofile, real_loadfile
+            unmountTree()
+        end)
+
+        for _, book in ipairs({"book.txt", "book.epub", "book.mobi"}) do
+            it("ignores a sidecar next to " .. book, function()
+                mountTree({
+                    ["/mnt/us"] = {mode = "directory"},
+                    ["/mnt/us/" .. book] = {mode = "file", size = 1, modification = 1},
+                    ["/mnt/us/" .. book .. ".sdr"] = {mode = "directory"},
+                    ["/mnt/us/" .. book .. ".sdr/metadata." .. book .. ".lua"] =
+                        {mode = "file", size = 1, modification = 1},
+                })
+                local result = FileOps:getMetadata("/" .. book)
+                assert.are.same({}, executed)
+                assert.are.equal("book", result.title)
+            end)
+        end
+    end)
+
     describe("_looksLikeText", function()
         it("treats ASCII and UTF-8 content as text", function()
             assert.is_true(FileOps:_looksLikeText("hello world\nsecond line\n"))

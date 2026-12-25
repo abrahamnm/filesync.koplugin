@@ -890,45 +890,8 @@ function FileOps:_shellEscape(str)
     return Utils.shellEscape(str)
 end
 
---- Try to read metadata from KOReader's .sdr cache directory.
---- Returns a table with title, author, description (or nil if not available).
-function FileOps:_readSdrMetadata(full_path)
-    local filename = full_path:match("([^/]+)$")
-    if not filename then return nil end
-
-    local sdr_dir = full_path .. ".sdr"
-    local meta_file = sdr_dir .. "/metadata." .. filename .. ".lua"
-
-    local sdr_attr = lfs.attributes(meta_file)
-    if not sdr_attr then return nil end
-
-    local ok, meta = pcall(dofile, meta_file)
-    if not ok or type(meta) ~= "table" then return nil end
-
-    local doc_props = meta.doc_props
-    if not doc_props or type(doc_props) ~= "table" then return nil end
-
-    local result = {}
-    if doc_props.title and doc_props.title ~= "" then
-        result.title = doc_props.title
-    end
-    if doc_props.authors and doc_props.authors ~= "" then
-        result.author = doc_props.authors
-    end
-    if doc_props.description and doc_props.description ~= "" then
-        result.description = doc_props.description
-    end
-
-    -- Only return if we actually found something
-    if result.title or result.author then
-        return result
-    end
-    return nil
-end
-
-
 --- Read an EPUB's OPF content and extract cover metadata.
---- This is the shared helper for _epubHasCover, getMetadata (EPUB branch), and getBookCover.
+--- This is the shared helper for getMetadata (EPUB branch) and getBookCover.
 --- @param full_path string: absolute filesystem path to the EPUB file
 --- @return table|nil: on success, a table with fields:
 ---   opf_content (string), opf_dir (string), cover_id (string|nil),
@@ -1034,18 +997,10 @@ function FileOps:_readEpubOpf(full_path)
     }
 end
 
---- Quick check whether an EPUB file has a cover image (for .sdr cache path).
---- Returns true/false.
-function FileOps:_epubHasCover(full_path)
-    local ok, has = pcall(function()
-        local opf_data = self:_readEpubOpf(full_path)
-        return opf_data and opf_data.has_cover or false
-    end)
-    return ok and has
-end
-
 --- Get metadata for a file: title, author, cover status, size, type, etc.
---- Tries .sdr cache first, then EPUB OPF / MOBI binary headers, then filename parsing.
+--- Tries EPUB OPF / MOBI binary headers first, then filename parsing.
+--- KOReader's .sdr sidecars are deliberately not read: they are Lua source, and
+--- serving a request must never execute a file found on disk.
 --- @param rel_path string: relative path from root_dir
 --- @return table|nil: metadata table with name, size, modified, type, title, author, has_cover, etc.
 --- @return string|nil: error message on failure
@@ -1072,28 +1027,8 @@ function FileOps:getMetadata(rel_path)
         extension = extension:lower(),
     }
 
-    -- Step 1: Try KOReader's .sdr metadata cache first (works for any format)
-    if attr.mode == "file" then
-        local sdr_meta = self:_readSdrMetadata(full_path)
-        if sdr_meta then
-            if sdr_meta.title then result.title = sdr_meta.title end
-            if sdr_meta.author then result.author = sdr_meta.author end
-            if sdr_meta.description then result.description = sdr_meta.description end
-            -- For MOBI/AZW3, still check if cover exists in the binary
-            if MOBI_EXTENSIONS[extension:lower()] then
-                local mobi_meta = Mobi.parseMobiMetadata(full_path)
-                if mobi_meta and mobi_meta.has_cover then
-                    result.has_cover = true
-                end
-            elseif extension:lower() == "epub" then
-                -- For EPUB with .sdr cache, still check for cover in the OPF
-                result.has_cover = self:_epubHasCover(full_path)
-            end
-        end
-    end
-
-    -- Step 2: For EPUB files without .sdr cache data, extract from OPF
-    if not result.title and extension:lower() == "epub" and attr.mode == "file" then
+    -- Step 1: For EPUB files, extract from OPF
+    if extension:lower() == "epub" and attr.mode == "file" then
         local opf_data = self:_readEpubOpf(full_path)
         if opf_data then
             if opf_data.title then result.title = opf_data.title end
@@ -1102,8 +1037,8 @@ function FileOps:getMetadata(rel_path)
         end
     end
 
-    -- Step 3: For MOBI/AZW3 files without .sdr cache data, parse binary headers
-    if not result.title and MOBI_EXTENSIONS[extension:lower()] and attr.mode == "file" then
+    -- Step 2: For MOBI/AZW3 files, parse binary headers
+    if MOBI_EXTENSIONS[extension:lower()] and attr.mode == "file" then
         local mobi_meta = Mobi.parseMobiMetadata(full_path)
         if mobi_meta then
             if mobi_meta.title then result.title = mobi_meta.title end
