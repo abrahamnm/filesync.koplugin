@@ -11,6 +11,8 @@ local Utils = require("filesync/utils")
 local logger = require("logger")
 local socket = require("socket")
 local UIManager = require("ui/uimanager")
+local ok_i18n, plugin_gettext = pcall(require, "filesync/filesync_i18n")
+local _ = ok_i18n and plugin_gettext or function(s) return s end
 
 -- Maximum allowed upload size (200 MB) — checked via Content-Length before
 -- reading any body data.  The streaming multipart parser writes file data
@@ -21,6 +23,8 @@ local MAX_UPLOAD_SIZE = 1024 * 1024 * 1024
 -- These are small API bodies (rename, delete, mkdir) that are read fully
 -- into memory, so keep the limit conservative.
 local MAX_JSON_BODY_SIZE = 1 * 1024 * 1024
+-- Maximum allowed body size for the access code form.
+local MAX_LOGIN_BODY_SIZE = 256
 -- Maximum number of HTTP headers per request
 local MAX_HEADER_COUNT = 100
 -- Per-connection socket timeout in seconds. Kept short so a single slow
@@ -54,6 +58,9 @@ local HttpServer = {
     -- filesync/deviceinfo.lua). Injected by FileSyncManager so this module
     -- doesn't need KOReader's Device and stays testable; nil omits the block.
     device_info_provider = nil,
+    -- Optional access control (see filesync/access.lua). nil lets everyone on
+    -- the network in.
+    access = nil,
 }
 
 function HttpServer:new(o)
@@ -197,6 +204,11 @@ function HttpServer:_handleClient(client)
 
     local content_length = tonumber(headers["content-length"])
 
+    -- Access check, before any route sees the request or its body.
+    if self.access and not self:_authorize(client, method, path_part, query, headers, content_length) then
+        return
+    end
+
     -- Upload route: validate Content-Length then hand the socket to the
     -- streaming multipart parser — body is never buffered in memory.
     if method == "POST" and path_part == "/api/upload" then
@@ -227,6 +239,92 @@ function HttpServer:_handleClient(client)
 
     -- Route the request
     self:_route(client, method, path_part, query, headers, body)
+end
+
+--- Let the request through, or answer it here (code page, redirect, 401).
+--- @return boolean: true when the request may be routed
+function HttpServer:_authorize(client, method, path, query, headers, content_length)
+    local access = self.access
+
+    -- The QR code opens "/?key=..."; swap the key for a cookie and redirect,
+    -- so it does not linger in the address bar.
+    if method == "GET" and path == "/" and query.key and access:checkKey(query.key) then
+        self:_sendRedirect(client, "/", access:setCookieHeader())
+        return false
+    end
+
+    if method == "POST" and path == "/login" then
+        local body = ""
+        if content_length and content_length > 0 and content_length <= MAX_LOGIN_BODY_SIZE then
+            body = self:_readBody(client, content_length)
+        end
+        local ok, reason = access:tryCode(self:_parseQuery(body).code)
+        if ok then
+            self:_sendRedirect(client, "/", access:setCookieHeader())
+        else
+            self:_sendCodePage(client, reason)
+        end
+        return false
+    end
+
+    -- Preflights never carry cookies; the request that follows is checked.
+    if method == "OPTIONS" or access:checkCookie(headers["cookie"]) then
+        return true
+    end
+
+    if path:match("^/api/") then
+        self:_sendJSON(client, 401, {error = "Access code required"})
+    else
+        self:_sendCodePage(client)
+    end
+    return false
+end
+
+function HttpServer:_sendRedirect(client, location, cookie)
+    self:_sendAll(client, table.concat({
+        "HTTP/1.1 303 See Other\r\n",
+        "Location: " .. location .. "\r\n",
+        "Set-Cookie: " .. cookie .. "\r\n",
+        "Cache-Control: no-store\r\n",
+        "Content-Length: 0\r\n",
+        "Connection: close\r\n",
+        "\r\n",
+    }))
+end
+
+--- Page asking for the code shown on the e-reader. Plain HTML form, so it also
+--- works in very old browsers.
+--- @param reason string|nil: "wrong" or "locked" after a failed attempt
+function HttpServer:_sendCodePage(client, reason)
+    local message = ""
+    if reason == "wrong" then
+        message = _("That code is not right. Try again.")
+    elseif reason == "locked" then
+        message = _("Too many wrong codes. Wait 30 seconds, then try again.")
+    end
+    local body = table.concat({
+        '<!DOCTYPE html><html><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        '<title>FileSync</title><style>',
+        ':root{color-scheme:light dark}',
+        'body{font-family:system-ui,sans-serif;max-width:20rem;margin:15vh auto 0;padding:0 1rem;text-align:center}',
+        'input,button{font:inherit;font-size:1.25rem;width:100%;box-sizing:border-box;padding:.6rem;margin-top:1rem}',
+        'input{text-align:center;letter-spacing:.3em}',
+        '</style></head><body><h1>FileSync</h1>',
+        '<form method="post" action="/login"><label for="code">',
+        _("Enter the access code shown on your e-reader."),
+        '</label><input id="code" name="code" inputmode="numeric" autocomplete="off" maxlength="7" required autofocus>',
+        '<button>', _("Continue"), '</button></form><p role="alert">', message, '</p></body></html>',
+    })
+    self:_sendAll(client, table.concat({
+        "HTTP/1.1 401 Unauthorized\r\n",
+        "Content-Type: text/html; charset=utf-8\r\n",
+        "Cache-Control: no-store\r\n",
+        "Content-Length: " .. #body .. "\r\n",
+        "Connection: close\r\n",
+        "\r\n",
+        body,
+    }))
 end
 
 function HttpServer:_readBody(client, length)
@@ -1078,6 +1176,7 @@ function HttpServer:_sendJSON(client, status, data)
     local status_text = ({
         [200] = "OK",
         [400] = "Bad Request",
+        [401] = "Unauthorized",
         [403] = "Forbidden",
         [404] = "Not Found",
         [413] = "Payload Too Large",

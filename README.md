@@ -35,6 +35,7 @@ Works on devices running KOReader (designed for **Kindle** and **Kobo**), includ
 - **Multi-Language Support** — Available in 10 languages (English, Spanish, Portuguese, Chinese, Arabic, French, German, Russian, Japanese, Korean)
 - **RTL Layout Support** — Full right-to-left layout for Arabic
 - **Sleep Prevention** — Keeps device awake and WiFi alive while the server runs
+- **Access Code** — Only people who scan the QR code or type the code shown on the e-reader can open the web interface
 - **Safe Mode** — Show only books and images, hiding system files
 - **Responsive UI** — Designed for smartphones, works on any screen
 - **Touch and Key Navigation** — On-device screens work with taps or with the D-pad/physical keys on non-touch readers
@@ -195,6 +196,19 @@ The device also appears in Bonjour/DNS-SD service browsers as **"FileSync on fil
 
 To change the name, open the plugin menu and tap **Hostname**. Enter only the label (lowercase letters, digits and hyphens); `.local` is added automatically. If you run FileSync on more than one device at the same time, give each one a different hostname. If mDNS cannot start (for example another app already owns port 5353), the server keeps working by IP and the `.local` line is simply not shown.
 
+### Access Code
+
+The access code is **required by default**, so other people on the same WiFi network cannot reach your files.
+
+- **Scanning the QR code** signs your phone in. There is nothing to type
+- **Typing the address** opens a page that asks for the six digit code shown under the QR code
+- A new code is created each time you start the server. Waking the device from sleep keeps the current one
+- After five wrong codes, no code is accepted for 30 seconds. Scanning still works
+
+To turn it off, open the plugin menu and tap **Require access code**, then restart the server. Do this if you use a script or another app that calls the server directly.
+
+The connection is plain HTTP, so the code does not protect against someone who can record the network traffic. Avoid using the plugin on public WiFi.
+
 ### Safe Mode
 
 Safe mode is **enabled by default** and limits the web interface to only show files relevant to your reading library. When enabled:
@@ -280,7 +294,8 @@ busted spec/json_spec.lua
 | `spec/fileops_spec.lua` | Path traversal prevention, filename validation, size formatting, MIME types |
 | `spec/updater_spec.lua` | Version parsing, version comparison, changelog extraction |
 | `spec/utils_spec.lua` | Plugin directory resolution, shell escaping |
-| `spec/httpserver_spec.lua` | URL decoding, query string parsing |
+| `spec/httpserver_spec.lua` | URL decoding, query string parsing, access control |
+| `spec/access_spec.lua` | Access key, code, cookie and lockout |
 
 When adding new features, please add corresponding tests for any pure-logic functions.
 

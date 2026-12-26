@@ -452,3 +452,24 @@ msgstr ""
 
 msgid "Unsupported icon. Please choose a PNG, SVG or JPG file."
 msgstr ""
+
+msgid "Require access code"
+msgstr ""
+
+msgid "Access code: %1"
+msgstr ""
+
+msgid "Enter the access code shown on your e-reader."
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "That code is not right. Try again."
+msgstr ""
+
+msgid "Too many wrong codes. Wait 30 seconds, then try again."
+msgstr ""
+
+msgid "When enabled, only people who scan the QR code or type the access code shown on this screen can open the web interface.\n\nWhen disabled, anyone on the same WiFi network can view, change and delete the files. The change takes effect the next time the server starts."
+msgstr ""

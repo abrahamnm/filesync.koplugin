@@ -633,4 +633,103 @@ describe("filesync.httpserver", function()
             assert.is_nil(body.device)
         end)
     end)
+
+    describe("access control", function()
+        local Access = require("filesync/access")
+        local server, sent, routed, uploaded, previous_settings
+
+        -- Feed one raw request through _handleClient.
+        local function request(raw)
+            local head, body = raw:match("^(.-\r\n\r\n)(.*)$")
+            local lines = {}
+            for line in head:gmatch("(.-)\r\n") do lines[#lines + 1] = line end
+            sent, routed, uploaded = "", nil, false
+            local client = {
+                settimeout = function() end,
+                close = function() end,
+                receive = function(_, what)
+                    if type(what) == "number" then
+                        local part = body:sub(1, what)
+                        body = body:sub(what + 1)
+                        return part
+                    end
+                    return table.remove(lines, 1)
+                end,
+            }
+            server:_handleClient(client)
+            return tonumber(sent:match("^HTTP/1.1 (%d+)"))
+        end
+
+        local function get(path, cookie)
+            return request("GET " .. path .. " HTTP/1.1\r\nHost: x\r\n"
+                .. (cookie and "Cookie: " .. cookie .. "\r\n" or "") .. "\r\n")
+        end
+
+        local function login(code)
+            local body = "code=" .. code
+            return request("POST /login HTTP/1.1\r\nContent-Length: " .. #body .. "\r\n\r\n" .. body)
+        end
+
+        after_each(function() _G.G_reader_settings = previous_settings end)
+
+        before_each(function()
+            -- The code page is translated, which reads the language setting.
+            previous_settings = _G.G_reader_settings
+            _G.G_reader_settings = { readSetting = function() return "en" end }
+            server = HttpServer:new{ access = Access.new(function() return 0 end) }
+            server._sendAll = function(_, _client, data) sent = sent .. data return true end
+            server._route = function(_, _client, _method, path) routed = path end
+            server._handleStreamingUpload = function() uploaded = true end
+        end)
+
+        it("does not get in the way when it is off", function()
+            server.access = nil
+            get("/api/files")
+            assert.are.equal("/api/files", routed)
+        end)
+
+        it("refuses every API route without the cookie", function()
+            for _, path in ipairs({ "/api/files", "/api/download?path=/a.epub", "/api/health", "/api/lang" }) do
+                assert.are.equal(401, get(path))
+                assert.is_nil(routed)
+            end
+        end)
+
+        it("refuses uploads without the cookie", function()
+            assert.are.equal(401, request("POST /api/upload?path=/ HTTP/1.1\r\nContent-Length: 5\r\n\r\nhello"))
+            assert.is_false(uploaded)
+        end)
+
+        it("shows the code page without leaking the secrets", function()
+            assert.are.equal(401, get("/"))
+            assert.is_truthy(sent:find('action="/login"', 1, true))
+            assert.is_nil(sent:find(server.access.key, 1, true))
+            assert.is_nil(sent:find(server.access.code, 1, true))
+        end)
+
+        it("swaps the QR key for a cookie", function()
+            assert.are.equal(303, get("/?key=" .. server.access.key))
+            local cookie = sent:match("Set%-Cookie: ([^;]+)")
+            get("/api/files", cookie)
+            assert.are.equal("/api/files", routed)
+        end)
+
+        it("refuses a wrong QR key", function()
+            assert.are.equal(401, get("/?key=0000"))
+        end)
+
+        it("swaps the typed code for a cookie", function()
+            assert.are.equal(303, login(server.access.code))
+            assert.is_truthy(sent:find(server.access.key, 1, true))
+        end)
+
+        it("refuses a wrong code and an oversized form", function()
+            assert.are.equal(401, login("nope"))
+            assert.are.equal(401, login(string.rep("0", 5000)))
+        end)
+
+        it("does not accept the key as an API parameter", function()
+            assert.are.equal(401, get("/api/files?key=" .. server.access.key))
+        end)
+    end)
 end)
