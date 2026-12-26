@@ -88,6 +88,21 @@ Disable it to browse every file on the device, including hidden files and folder
                 keep_menu_open = true,
             },
             {
+                text = _("Require access code"),
+                help_text = _([[When enabled, only people who scan the QR code or type the access code shown on this screen can open the web interface.
+
+When disabled, anyone on the same WiFi network can view, change and delete the files. The change takes effect the next time the server starts.]]),
+                checked_func = function()
+                    local FileSyncManager = require("filesync/filesyncmanager")
+                    return FileSyncManager:getRequireCode()
+                end,
+                callback = function()
+                    local FileSyncManager = require("filesync/filesyncmanager")
+                    FileSyncManager:setRequireCode(not FileSyncManager:getRequireCode())
+                end,
+                keep_menu_open = true,
+            },
+            {
                 text = _("Show QR code"),
                 enabled_func = function()
                     local FileSyncManager = require("filesync/filesyncmanager")

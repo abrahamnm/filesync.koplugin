@@ -8,6 +8,10 @@
             opts.body = JSON.stringify(body);
         }
         var res = await fetch(url, opts);
+        if (res.status === 401) {
+            // The server was restarted with a new access code: ask for it.
+            location.reload();
+        }
         var text = await res.text();
         var data;
         try {

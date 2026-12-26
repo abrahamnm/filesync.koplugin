@@ -47,6 +47,7 @@ local FileSyncManager = {
     _was_running_before_suspend = false,
     _standby_prevented = false,
     _qr_widget = nil,
+    _access = nil,
 }
 
 function FileSyncManager:new(o)
@@ -176,6 +177,37 @@ function FileSyncManager:setSafeMode(enabled)
     G_reader_settings:flush()
 end
 
+function FileSyncManager:getRequireCode()
+    return G_reader_settings:readSetting("filesync_require_code", true)
+end
+
+--- Takes effect the next time the server starts.
+function FileSyncManager:setRequireCode(enabled)
+    G_reader_settings:saveSetting("filesync_require_code", enabled)
+    G_reader_settings:flush()
+end
+
+--- Access control for the server about to start, or nil when it is off.
+--- A silent start is a resume after suspend: keep the same secrets, so that a
+--- phone that is already connected stays connected.
+function FileSyncManager:_prepareAccess(silent)
+    if not self:getRequireCode() then
+        self._access = nil
+    elseif not (silent and self._access) then
+        self._access = require("filesync/access").new(os.time)
+    end
+    return self._access
+end
+
+--- URL carried by the QR code: includes the key, so scanning is all it takes.
+function FileSyncManager:getQRCodeURL()
+    local url = self:getServerURL()
+    if self._access then
+        url = url .. "/?key=" .. self._access.key
+    end
+    return url
+end
+
 --- Marks that the one-time 8080 -> 80 port migration has already run.
 local PORT_MIGRATION_KEY = "filesync_port_migrated_to_80"
 
@@ -187,6 +219,7 @@ local PORT_FALLBACK_NOTICE_KEY = "filesync_port_fallback_notified_for"
 local SETTINGS_KEYS = {
     "filesync_port",
     "filesync_safe_mode",
+    "filesync_require_code",
     "filesync_hostname",
     "filesync_simpleui_label",
     "filesync_simpleui_icon",
@@ -485,6 +518,7 @@ function FileSyncManager:start(silent)
         local function tryStart(p)
             return pcall(function()
                 self._server = HttpServer:new{
+                    access = self:_prepareAccess(silent),
                     port = p,
                     root_dir = root_dir,
                     device_info_provider = device_info_provider,
@@ -731,7 +765,7 @@ function FileSyncManager:showQRCode()
     -- Build the QR code widget
     local qr_size = Screen:scaleBySize(260)
     local qr_widget = QRWidget:new{
-        text = url,
+        text = self:getQRCodeURL(),
         width = qr_size,
         height = qr_size,
     }
@@ -790,6 +824,22 @@ function FileSyncManager:showQRCode()
         }
     end
 
+    if self._access then
+        local code = self._access.code
+        url_widget = VerticalGroup:new{
+            align = "center",
+            url_widget,
+            VerticalSpan:new{ width = Screen:scaleBySize(10) },
+            TextWidget:new{
+                text = T(_("Access code: %1"), code:sub(1, 3) .. " " .. code:sub(4)),
+                face = url_font,
+                bold = true,
+                fgcolor = Blitbuffer.COLOR_BLACK,
+                max_width = url_max_width,
+            },
+        }
+    end
+
     -- Instructions text. On devices with physical keys we append a hint about
     -- how to drive this screen without a touchscreen.
     local instructions_text = _("Scan the QR code or enter the URL\nin your browser.\n\nBoth devices must be on the same WiFi network.")
@@ -801,7 +851,8 @@ function FileSyncManager:showQRCode()
     end
     local instructions_widget = TextBoxWidget:new{
         text = instructions_text,
-        face = Font:getFace("smallinfofont", 20),
+        -- Smaller next to the access code, so that everything still fits.
+        face = Font:getFace("smallinfofont", self._access and 16 or 20),
         width = screen_width * 0.65,
         alignment = "center",
         fgcolor = Blitbuffer.COLOR_BLACK,
